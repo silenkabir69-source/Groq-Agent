@@ -47,7 +47,13 @@ export async function registerRoutes(
       if (!response.ok) {
         const errorText = await response.text();
         console.error("Groq API Error:", response.status, errorText);
-        throw new Error(`Groq API Error: ${response.status} ${errorText}`);
+        
+        let errorMessage = "Failed to process chat request";
+        if (response.status === 401) {
+          errorMessage = "The Groq API key provided is invalid. Please check your secrets.";
+        }
+        
+        return res.status(response.status).json({ message: errorMessage });
       }
 
       const data = await response.json();
